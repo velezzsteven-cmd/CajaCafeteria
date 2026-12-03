@@ -123,3 +123,42 @@ function abrirTurnoCajaRegistradora() {
         );
         break;
       }
+      
+      case 3: {
+        const precioCotizado = Number(prompt("Precio unitario del producto:"));
+        const unidades = Number(prompt("Cantidad de unidades:"));
+        const porcentaje = Number(prompt("Porcentaje de descuento (0-50):"));
+
+        if (
+          Number.isNaN(precioCotizado) || Number.isNaN(unidades) || Number.isNaN(porcentaje) ||
+          precioCotizado <= 0 || unidades <= 0 || porcentaje < 0 || porcentaje > 50
+        ) {
+          console.log("[ERROR] Datos inválidos para cotizar.");
+          break;
+        }
+
+        const totalEstimado = calcularTotalPedidoCafe(precioCotizado, unidades, porcentaje);
+        console.log(`[COTIZACIÓN] ${unidades} x $${precioCotizado} con ${porcentaje}% desc. = $${totalEstimado}`);
+        break;
+      }
+
+      case 4:
+        console.log("Sesión de caja cerrada. ¡Hasta pronto!");
+        break;
+
+      default:
+        console.log("[OPCIÓN NO VÁLIDA] Ingrese un número entre 1 y 4.");
+        break;
+    }
+  } while (opcionCaja !== 4);
+}
+
+function iniciarSistemaCajaCafeteria() {
+  if (autenticarCajeroCafeteria()) {
+    abrirTurnoCajaRegistradora();
+  } else {
+    console.log("No se pudo iniciar el menú por fallo en la autenticación.");
+  }
+}
+
+iniciarSistemaCajaCafeteria();
