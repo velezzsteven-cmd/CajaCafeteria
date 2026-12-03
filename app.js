@@ -51,3 +51,75 @@ function autenticarCajeroCafeteria() {
   console.log("[BLOQUEADO] Se agotaron los 3 intentos permitidos.");
   return false;
 }
+
+function abrirTurnoCajaRegistradora() {
+  let totalRecaudadoTurno = 0;
+  let cantidadVentasTurno = 0;
+  let opcionCaja = 0;
+
+  do {
+    const entradaOpcion = prompt(
+      " MENÚ CAJA REGISTRADORA \n" +
+      "1. Registrar venta y cobrar\n" +
+      "2. Consultar resumen y promedio de ventas\n" +
+      "3. Cotizar pedido con descuento\n" +
+      "4. Salir\n" +
+      "Seleccione una opción (1-4):"
+    );
+
+    opcionCaja = entradaOpcion === null ? 4 : Number(entradaOpcion.trim());
+
+    switch (opcionCaja) {
+      case 1: {
+        const codigo = Number(prompt(
+          `1. Americano ($${PRECIO_AMERICANO})\n2. Capuchino ($${PRECIO_CAPUCHINO})\n3. Latte ($${PRECIO_LATTE})\nElija producto (1-3):`
+        ));
+        let producto = "";
+        let precio = 0;
+
+        if (codigo === 1) {
+          producto = "Americano";
+          precio = PRECIO_AMERICANO;
+        } else if (codigo === 2) {
+          producto = "Capuchino";
+          precio = PRECIO_CAPUCHINO;
+        } else if (codigo === 3) {
+          producto = "Latte";
+          precio = PRECIO_LATTE;
+        } else {
+          console.log("[ERROR] Producto no válido.");
+          break;
+        }
+
+        const cantidad = Number(prompt(`Cantidad de ${producto}:`));
+        if (Number.isNaN(cantidad) || cantidad <= 0 || !Number.isInteger(cantidad)) {
+          console.log("[ERROR] Cantidad inválida.");
+          break;
+        }
+
+        const descuento = cantidad >= 3 ? 10 : 0; // 10% desde 3 unidades
+        const totalCobrar = calcularTotalPedidoCafe(precio, cantidad, descuento);
+        const pagoCliente = Number(prompt(`Total a pagar: $${totalCobrar} (Desc. ${descuento}%).\nEfectivo recibido:`));
+
+        if (Number.isNaN(pagoCliente) || pagoCliente < totalCobrar) {
+          console.log(`[ERROR] Efectivo insuficiente. Se requieren $${totalCobrar}.`);
+          break;
+        }
+
+        const vuelto = calcularVueltoCafe(pagoCliente, totalCobrar);
+        totalRecaudadoTurno += totalCobrar;
+        cantidadVentasTurno++;
+
+        console.log(
+          `[VENTA #${cantidadVentasTurno}] ${cantidad} x ${producto} | Desc: ${descuento}% | Total: $${totalCobrar} | Pago: $${pagoCliente} | Vuelto: $${vuelto}`
+        );
+        break;
+      }
+
+      case 2: {
+        const promedio = calcularPromedioVentaCafe(totalRecaudadoTurno, cantidadVentasTurno);
+        console.log(
+          `[RESUMEN] Ventas: ${cantidadVentasTurno} | Recaudado: $${totalRecaudadoTurno} | Promedio por venta: $${promedio.toFixed(2)}`
+        );
+        break;
+      }
